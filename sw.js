@@ -3,15 +3,19 @@
  * รองรับการทำงานแบบออฟไลน์ (Offline-Ready) และเป็น Progressive Web App (PWA)
  */
 
-const CACHE_NAME = 'study-planner-v2.2';
+const CACHE_NAME = 'study-planner-v2.3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './logo.svg',
+  './favicon.png',
+  './apple-touch-icon.png',
+  './apple-touch-icon-precomposed.png',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './js/constants.js',
   './js/cheer-data.js',
