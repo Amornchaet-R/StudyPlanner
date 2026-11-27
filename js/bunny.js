@@ -46,3 +46,25 @@ function spawnFloatingHeart(x, y) {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1000);
 }
+
+// ฟังก์ชันสั่งให้น้องกระต่ายกระโดดเชียร์และปล่อยหัวใจ (เมื่อทำการบ้านเสร็จหรือทำตามเป้าสำเร็จ)
+function cheerBunny(customMsg) {
+  const mascot = document.getElementById('bunnyMascot');
+  const bubbleText = document.getElementById('bunnyBubbleText');
+  const char = document.getElementById('bunnyChar');
+  if (!mascot || !bubbleText) return;
+
+  if (customMsg) {
+    bubbleText.textContent = customMsg;
+  }
+  if (char) {
+    char.classList.remove('jumping');
+    void char.offsetWidth;
+    char.classList.add('jumping');
+  }
+  const rect = mascot.getBoundingClientRect();
+  spawnFloatingHeart(rect.left + rect.width / 2, rect.top + 10);
+  setTimeout(() => {
+    spawnFloatingHeart(rect.left + rect.width / 2 + 15, rect.top + 18);
+  }, 180);
+}

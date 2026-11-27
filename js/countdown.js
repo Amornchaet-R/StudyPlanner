@@ -128,8 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const examForm = $('examForm');
   const btnDeleteExam = $('btnDeleteExam');
 
-  // Preset buttons
-  document.querySelectorAll('.btn-preset').forEach((btn) => {
+  // Preset buttons เฉพาะใน Exam Modal
+  document.querySelectorAll('#examPresets .btn-preset').forEach((btn) => {
     btn.addEventListener('click', () => {
       const titleInput = $('formExamTitle');
       if (titleInput) {

@@ -153,18 +153,36 @@ window.addEventListener('DOMContentLoaded', () => {
   initBunnyMascot();
   initWeekNav();
 
+  // ลงทะเบียน Service Worker สำหรับ PWA และรองรับ Offline
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.log('SW registration note:', err);
+    });
+  }
+
   // ปุ่มปิด Modal ทั่วไป (.btn-close-modal)
   document.querySelectorAll('.btn-close-modal').forEach((btn) => {
     btn.addEventListener('click', () => {
       closeModal($('sessionModal'));
       closeModal($('subjectModal'));
       closeModal($('examModal'));
+      if (typeof closeHomeworkModal === 'function') closeHomeworkModal();
     });
   });
 
   // คลิก Backdrop ปิด Modal
-  [$('sessionModal'), $('subjectModal'), $('examModal')].forEach((modal) => {
-    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal); });
+  [$('sessionModal'), $('subjectModal'), $('examModal'), $('homeworkModal')].forEach((modal) => {
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          if (modal.id === 'homeworkModal' && typeof closeHomeworkModal === 'function') {
+            closeHomeworkModal();
+          } else {
+            closeModal(modal);
+          }
+        }
+      });
+    }
   });
 
   // กดปุ่ม Escape ปิดทุกอย่าง
