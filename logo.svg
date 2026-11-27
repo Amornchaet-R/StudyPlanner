@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <!-- Background Gradient (Deep Midnight to Royal Indigo) -->
+    <linearGradient id="spBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+
+    <!-- Page Accent Gradient (Vibrant Cyan-Blue to Purple) -->
+    <linearGradient id="spAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+
+    <!-- Golden Achievement Gradient -->
+    <linearGradient id="spGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+
+    <!-- Soft Ambient Glow -->
+    <radialGradient id="spAmbient" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Filter for Glow -->
+    <filter id="spDropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#4f46e5" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Rounded Squircle -->
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#spBgGrad)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1.5"/>
+
+  <!-- Ambient Light Reflection inside container -->
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#spAmbient)"/>
+
+  <!-- Clock & Progress Arc (Subtle background orbit) -->
+  <circle cx="60" cy="62" r="38" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <path d="M 60 24 A 38 38 0 0 1 98 62" stroke="url(#spAccent)" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- ================= BOOK BODY ================= -->
+  <!-- Left Page (Crisp Modern White with subtle shading) -->
+  <path d="M 60 82 C 50 76, 32 75, 24 80 L 24 44 C 32 39, 50 40, 60 46 Z" 
+        fill="#f8fafc" 
+        stroke="#e2e8f0" 
+        stroke-width="1.2"
+        stroke-linejoin="round"/>
+
+  <!-- Left Page Schedule / Study Lines -->
+  <path d="M 31 52 C 38 49, 47 50, 52 54" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 31 60 C 38 57, 47 58, 52 62" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 31 68 C 38 65, 47 66, 52 70" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Right Page (Vibrant Glowing Gradient Page - Represents Active Reading & Progress) -->
+  <path d="M 60 82 C 70 76, 88 75, 96 80 L 96 44 C 88 39, 70 40, 60 46 Z" 
+        fill="url(#spAccent)" 
+        filter="url(#spDropShadow)"/>
+
+  <!-- Right Page Progress Tick Marks -->
+  <path d="M 68 53 L 71 56 L 79 49" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 83 51 L 89 51" stroke="rgba(255,255,255,0.7)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <path d="M 68 62 L 71 65 L 79 58" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 83 60 L 89 60" stroke="rgba(255,255,255,0.7)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <path d="M 68 70 C 73 68, 80 67, 88 69" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Book Spine Center Line -->
+  <path d="M 60 45 L 60 84" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Golden Bookmark Ribbon (Tracking 'อ่านถึงไหน') -->
+  <path d="M 59 78 L 59 96 L 63.5 92 L 68 96 L 68 78 Z" fill="url(#spGold)" filter="url(#spDropShadow)"/>
+
+  <!-- Guiding Sparkle / Goal Star (Top Right of the Book) -->
+  <g transform="translate(86, 26)">
+    <!-- 4-point Diamond Star -->
+    <path d="M 0 -9 Q 0 0 9 0 Q 0 0 0 9 Q 0 0 -9 0 Q 0 0 0 -9 Z" fill="url(#spGold)"/>
+    <circle cx="0" cy="0" r="2" fill="#ffffff"/>
+  </g>
+  <!-- Mini Secondary Sparkle -->
+  <circle cx="74" cy="22" r="1.5" fill="#38bdf8" opacity="0.9"/>
+  <circle cx="98" cy="38" r="1.2" fill="#fde047" opacity="0.8"/>
+</svg>
