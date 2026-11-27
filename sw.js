@@ -3,7 +3,7 @@
  * รองรับการทำงานแบบออฟไลน์ (Offline-Ready) และเป็น Progressive Web App (PWA)
  */
 
-const CACHE_NAME = 'study-planner-v2.1';
+const CACHE_NAME = 'study-planner-v2.2';
 const CORE_ASSETS = [
   './',
   './index.html',
