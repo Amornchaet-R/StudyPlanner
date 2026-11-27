@@ -106,6 +106,9 @@
             <button id="btnClearSubjects" class="menu-item menu-item-danger" type="button" role="menuitem">
               <i data-lucide="book-x" class="ico"></i><span>ล้างวิชาเรียนทั้งหมด</span>
             </button>
+            <button id="btnClearHomework" class="menu-item menu-item-danger" type="button" role="menuitem">
+              <i data-lucide="clipboard-x" class="ico"></i><span>ล้างรายการการบ้านทั้งหมด</span>
+            </button>
             <div class="menu-divider"></div>
             <button id="btnClearAll" class="menu-item menu-item-danger" type="button" role="menuitem">
               <i data-lucide="rotate-ccw" class="ico"></i><span>รีเซ็ตทุกอย่าง (เริ่มใหม่)</span>
@@ -173,6 +176,10 @@
       <div class="setting-row">
         <span class="setting-label">⏳ แสดงนับถอยหลังวันสอบ</span>
         <label class="toggle-sw"><input type="checkbox" id="tog-countdown" checked><span class="toggle-track"></span></label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">📝 แสดงกล่องโน้ตการบ้าน (Homework)</span>
+        <label class="toggle-sw"><input type="checkbox" id="tog-homework" checked><span class="toggle-track"></span></label>
       </div>
       <div class="setting-row">
         <span class="setting-label">📊 แสดงสรุปภาพรวม Dashboard</span>
@@ -260,6 +267,29 @@
       </div>
 
       <div id="countdownGrid" class="countdown-grid"></div>
+    </section>
+
+    <!-- 1.6 HOMEWORK & TASKS (โน้ตการบ้าน & กำหนดส่ง) -->
+    <section id="sec-homework" class="no-print homework-section">
+      <div class="section-head">
+        <div>
+          <h2>📝 โน้ตการบ้าน &amp; กำหนดส่ง (Homework &amp; Tasks)</h2>
+          <p>จดรายการการบ้านและงานที่ต้องส่ง พร้อมตั้งเวลาเดดไลน์ ไม่พลาดทุกกำหนดส่งสำคัญ ✨</p>
+        </div>
+        <div class="hw-head-actions">
+          <div class="hw-filter-pills" role="tablist" aria-label="กรองการบ้าน">
+            <button type="button" class="hw-filter-btn active" data-filter="all">ทั้งหมด (<span id="hwCountAll">0</span>)</button>
+            <button type="button" class="hw-filter-btn" data-filter="pending">⏳ ต้องส่ง (<span id="hwCountPending">0</span>)</button>
+            <button type="button" class="hw-filter-btn" data-filter="done">✅ เสร็จแล้ว (<span id="hwCountDone">0</span>)</button>
+          </div>
+          <button id="btnAddHomework" class="btn btn-primary" type="button">
+            <i data-lucide="plus" class="ico"></i>
+            <span>เพิ่มการบ้าน</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="homeworkGrid" class="homework-grid"></div>
     </section>
 
     <!-- 2. SUBJECT PROGRESS -->
@@ -524,6 +554,66 @@
     </div>
   </div>
 
+  <!-- ============ MODAL: HOMEWORK / ASSIGNMENT ============ -->
+  <div id="homeworkModal" class="modal-overlay hidden opacity-0">
+    <div class="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="homeworkModalTitle">
+      <div class="modal-head">
+        <h4 id="homeworkModalTitle"><i data-lucide="clipboard-check" class="ico"></i><span>เพิ่มการบ้านใหม่</span></h4>
+        <button type="button" class="btn-close-modal icon-btn" aria-label="ปิด"><i data-lucide="x" class="ico"></i></button>
+      </div>
+
+      <form id="homeworkForm" class="form-stack">
+        <input type="hidden" id="formHwId" value="">
+
+        <div>
+          <label class="field-label" for="formHwTitle">ชื่องาน / การบ้าน <span class="req">*</span></label>
+          <input type="text" id="formHwTitle" required placeholder="เช่น แบบฝึกหัดฟิสิกส์ ข้อ 1-15, รายงานชีวะ..." class="field">
+        </div>
+
+        <div>
+          <label class="field-label" for="formHwSubject">วิชา</label>
+          <select id="formHwSubject" class="field"></select>
+        </div>
+
+        <div>
+          <label class="field-label">เลือกกำหนดส่งแบบด่วน (Preset)</label>
+          <div class="hw-presets" id="hwPresets">
+            <button type="button" class="btn-preset hw-preset-btn" data-preset="today-18">⚡ วันนี้ 18:00</button>
+            <button type="button" class="btn-preset hw-preset-btn" data-preset="today-midnight">🌙 วันนี้ 23:59</button>
+            <button type="button" class="btn-preset hw-preset-btn" data-preset="tomorrow-18">☀️ พรุ่งนี้ 18:00</button>
+            <button type="button" class="btn-preset hw-preset-btn" data-preset="tomorrow-midnight">📅 พรุ่งนี้ 23:59</button>
+            <button type="button" class="btn-preset hw-preset-btn" data-preset="in-3-days">🗓️ อีก 3 วัน</button>
+            <button type="button" class="btn-preset hw-preset-btn" data-preset="next-week">📆 สัปดาห์หน้า</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="formHwDueDate">วันส่ง <span class="req">*</span></label>
+            <input type="date" id="formHwDueDate" required class="field">
+          </div>
+          <div>
+            <label class="field-label" for="formHwDueTime">เวลาส่ง <span class="req">*</span></label>
+            <input type="time" id="formHwDueTime" required value="23:59" class="field">
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="formHwNotes">รายละเอียดเพิ่มเติม / ลิงก์ส่งงาน / โน้ตย่อ</label>
+          <textarea id="formHwNotes" rows="2" placeholder="เช่น ส่งใน Google Classroom, เขียนใส่กระดาษรายงาน..." class="field"></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" id="btnDeleteHomework" class="btn-danger-text hidden">ลบการบ้านนี้</button>
+          <div class="modal-foot-right">
+            <button type="button" class="btn-close-modal btn btn-ghost">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary">บันทึกการบ้าน</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ============ CUTE CHEERING BUNNY MASCOT (น้องกระต่ายกระโดดเชียร์) ============ -->
   <div id="bunnyMascot" class="no-print bunny-mascot" role="button" tabindex="0" title="คลิกรับกำลังใจจากแฟน! 🐰💖">
     <div id="bunnyBubble" class="bunny-bubble">
@@ -625,6 +715,7 @@
   <script src="js/pomodoro.js"></script>
   <script src="js/bunny.js"></script>
   <script src="js/countdown.js"></script>
+  <script src="js/homework.js"></script>
   <script src="js/subjects.js"></script>
   <script src="js/timetable.js"></script>
   <script src="js/export.js"></script>

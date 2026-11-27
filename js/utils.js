@@ -7,8 +7,10 @@ const $ = (id) => document.getElementById(id);
 
 function timeToMinutes(str) {
   if (!str) return 0;
-  const [h, m] = str.split(':').map(Number);
-  return h * 60 + (m || 0);
+  const parts = str.split(':').map(Number);
+  const h = isNaN(parts[0]) ? 0 : parts[0];
+  const m = isNaN(parts[1]) ? 0 : parts[1];
+  return h * 60 + m;
 }
 
 function minutesToTime(mins) {

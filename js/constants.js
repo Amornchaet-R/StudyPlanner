@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS = {
   pomodoroEnabled: true,      // Pomodoro Timer
   pomodoroWorkMins: 25,       // นาทีโฟกัส
   pomodoroBreakMins: 5,       // นาทีพักเบรก
+  showHomework: true,         // แสดงกล่องโน้ตการบ้าน & กำหนดส่ง
   bunnyEnabled: true,         // น้องกระต่ายเชียร์
   soundEnabled: true,         // เสียงกระดิ่งเตือนหมดเวลา
   customName: '',             // ชื่อผู้อ่าน (ถ้าไม่ใส่จะสุ่ม)
@@ -62,6 +63,41 @@ const DEFAULT_DATA = {
   exams: [
     { id: 'exam_1', title: 'TGAT / TPAT 67', date: '2026-12-13', subject: 'TGAT 1-3 & TPAT 3 (เน้นจับเวลาทำโจทย์)' },
     { id: 'exam_2', title: 'A-Level (คณิต 1 & ฟิสิกส์)', date: '2027-03-21', subject: 'คณิต 1 & ฟิสิกส์ (ทบทวนสูตรสำคัญ + เก็งข้อสอบ)' }
+  ],
+  homework: [
+    {
+      id: 'hw_1',
+      title: 'แบบฝึกหัดแคลคูลัส บทที่ 3 ข้อ 1–15',
+      subject: 'คณิตศาสตร์ (A-Level)',
+      color: 'indigo',
+      dueDate: '2026-11-28',
+      dueTime: '23:59',
+      notes: 'ส่งใน Google Classroom ก่อนเที่ยงคืน',
+      completed: false,
+      createdAt: '2026-11-27T10:00:00'
+    },
+    {
+      id: 'hw_2',
+      title: 'สรุปสูตรฟิสิกส์เรื่องคลื่นและเสียง 1 หน้า A4',
+      subject: 'ฟิสิกส์',
+      color: 'blue',
+      dueDate: '2026-11-29',
+      dueTime: '18:00',
+      notes: 'เน้นสูตรการแทรกสอดและการเลี้ยวเบนของคลื่น',
+      completed: false,
+      createdAt: '2026-11-27T11:00:00'
+    },
+    {
+      id: 'hw_3',
+      title: 'ท่องคำศัพท์ภาษาอังกฤษ 50 คำ พร้อมทำแบบทดสอบ',
+      subject: 'ภาษาอังกฤษ',
+      color: 'amber',
+      dueDate: '2026-11-27',
+      dueTime: '23:59',
+      notes: 'เตรียมตัวสอบ Vocab Quiz ต้นคาบ',
+      completed: true,
+      createdAt: '2026-11-26T09:00:00'
+    }
   ],
   subjects: [
     {

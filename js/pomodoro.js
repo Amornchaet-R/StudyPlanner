@@ -73,10 +73,18 @@ function initPomodoro() {
   pomodoroRemaining = (pomodoroMode === 'break' ? bMins : wMins) * 60;
   updatePomodoroDisplay();
 
-  // bind: เปลี่ยนนาทีโฟกัส
-  function handleWorkChange() {
-    let v = parseInt(workInput.value) || 25;
-    if (v < 1) v = 1;
+  // กดหรือแตะที่ช่องเพื่อไฮไลต์ตัวเลขทั้งหมดทันที พิมพ์ตัวเลขใหม่ทับได้ทันทีไม่ต้องกดลบ
+  workInput?.addEventListener('focus', () => workInput.select());
+  workInput?.addEventListener('click', () => workInput.select());
+  breakInput?.addEventListener('focus', () => breakInput.select());
+  breakInput?.addEventListener('click', () => breakInput.select());
+
+  // ฟังก์ชันคำนวณและอัปเดตเวลานาทีโฟกัส
+  function finalizeWork(showNotice = false) {
+    if (!workInput) return;
+    let raw = workInput.value.trim();
+    let v = parseInt(raw, 10);
+    if (isNaN(v) || v < 1) v = 1;
     if (v > 180) v = 180;
     workInput.value = v;
     appSettings.pomodoroWorkMins = v;
@@ -87,17 +95,39 @@ function initPomodoro() {
       pomodoroRemaining = v * 60;
       updatePomodoroDisplay();
     }
+    if (showNotice) {
+      showToast(`⏱ ตั้งเวลาโฟกัส ${v} นาทีแล้ว`);
+    }
   }
-  workInput?.addEventListener('change', () => {
-    handleWorkChange();
-    showToast(`⏱ ตั้งเวลาโฟกัส ${workInput.value} นาทีแล้ว`);
-  });
-  workInput?.addEventListener('input', handleWorkChange);
 
-  // bind: เปลี่ยนนาทีพัก
-  function handleBreakChange() {
-    let v = parseInt(breakInput.value) || 5;
-    if (v < 1) v = 1;
+  // ปล่อยให้ลบตัวเลขจนช่องว่างได้ ไม่เด้งตัวเลขเดิมกลับมาแทรกระหว่างกำลังพิมพ์
+  workInput?.addEventListener('input', () => {
+    const raw = workInput.value.trim();
+    if (raw === '') return; // ปล่อยว่างได้ระหว่างกำลังพิมพ์ใหม่
+    let v = parseInt(raw, 10);
+    if (isNaN(v) || v < 1) return;
+    if (v > 180) v = 180;
+    appSettings.pomodoroWorkMins = v;
+    saveSettings();
+    const setP = document.getElementById('settingPomoWork');
+    if (setP) setP.value = v;
+    if (!pomodoroRunning && pomodoroMode === 'work') {
+      pomodoroRemaining = v * 60;
+      updatePomodoroDisplay();
+    }
+  });
+  workInput?.addEventListener('blur', () => finalizeWork(false));
+  workInput?.addEventListener('change', () => finalizeWork(true));
+  workInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') workInput.blur();
+  });
+
+  // ฟังก์ชันคำนวณและอัปเดตเวลานาทีพักเบรก
+  function finalizeBreak(showNotice = false) {
+    if (!breakInput) return;
+    let raw = breakInput.value.trim();
+    let v = parseInt(raw, 10);
+    if (isNaN(v) || v < 1) v = 1;
     if (v > 60) v = 60;
     breakInput.value = v;
     appSettings.pomodoroBreakMins = v;
@@ -108,12 +138,31 @@ function initPomodoro() {
       pomodoroRemaining = v * 60;
       updatePomodoroDisplay();
     }
+    if (showNotice) {
+      showToast(`☕ ตั้งเวลาพัก ${v} นาทีแล้ว`);
+    }
   }
-  breakInput?.addEventListener('change', () => {
-    handleBreakChange();
-    showToast(`☕ ตั้งเวลาพัก ${breakInput.value} นาทีแล้ว`);
+
+  breakInput?.addEventListener('input', () => {
+    const raw = breakInput.value.trim();
+    if (raw === '') return; // ปล่อยว่างได้ระหว่างกำลังพิมพ์ใหม่
+    let v = parseInt(raw, 10);
+    if (isNaN(v) || v < 1) return;
+    if (v > 60) v = 60;
+    appSettings.pomodoroBreakMins = v;
+    saveSettings();
+    const setP = document.getElementById('settingPomoBreak');
+    if (setP) setP.value = v;
+    if (!pomodoroRunning && pomodoroMode === 'break') {
+      pomodoroRemaining = v * 60;
+      updatePomodoroDisplay();
+    }
   });
-  breakInput?.addEventListener('input', handleBreakChange);
+  breakInput?.addEventListener('blur', () => finalizeBreak(false));
+  breakInput?.addEventListener('change', () => finalizeBreak(true));
+  breakInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') breakInput.blur();
+  });
 
   // ปุ่ม เริ่ม/หยุด
   document.getElementById('btnPomodoroToggle')?.addEventListener('click', () => {

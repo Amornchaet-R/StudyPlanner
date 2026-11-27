@@ -44,6 +44,7 @@ function initSettingsPanel() {
     'tog-dark': 'darkMode',
     'tog-today': 'showTodayPanel',
     'tog-countdown': 'showCountdown',
+    'tog-homework': 'showHomework',
     'tog-overview': 'showOverviewPanel',
     'tog-nowline': 'showNowLine',
     'tog-pomodoro': 'pomodoroEnabled',
@@ -59,7 +60,7 @@ function initSettingsPanel() {
       saveSettings();
       applySettings();
       if (key === 'darkMode' || key === 'showNowLine') renderAll();
-      if (key === 'showOverviewPanel' || key === 'showTodayPanel' || key === 'showCountdown') renderAll();
+      if (key === 'showOverviewPanel' || key === 'showTodayPanel' || key === 'showCountdown' || key === 'showHomework') renderAll();
       if (key === 'pomodoroEnabled') {
         const pomo = $('pomodoroWidget');
         if (pomo) pomo.style.display = appSettings.pomodoroEnabled ? '' : 'none';
@@ -96,6 +97,8 @@ function initSettingsPanel() {
   // ตั้งเวลา Pomodoro ในแผงตั้งค่า
   const setPomoWork = $('settingPomoWork');
   if (setPomoWork) {
+    setPomoWork.addEventListener('focus', () => setPomoWork.select());
+    setPomoWork.addEventListener('click', () => setPomoWork.select());
     setPomoWork.addEventListener('change', () => {
       let v = parseInt(setPomoWork.value) || 25;
       if (v < 1) v = 1;
@@ -115,6 +118,8 @@ function initSettingsPanel() {
 
   const setPomoBreak = $('settingPomoBreak');
   if (setPomoBreak) {
+    setPomoBreak.addEventListener('focus', () => setPomoBreak.select());
+    setPomoBreak.addEventListener('click', () => setPomoBreak.select());
     setPomoBreak.addEventListener('change', () => {
       let v = parseInt(setPomoBreak.value) || 5;
       if (v < 1) v = 1;
@@ -168,6 +173,7 @@ window.addEventListener('DOMContentLoaded', () => {
       closeModal($('sessionModal'));
       closeModal($('subjectModal'));
       closeModal($('examModal'));
+      if (typeof closeHomeworkModal === 'function') closeHomeworkModal();
       closeCheerModal();
       closeExportMenu();
       closeResetMenu();

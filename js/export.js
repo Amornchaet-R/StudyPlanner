@@ -33,6 +33,10 @@ function hideLoading() {
 // ถ่ายภาพหน้าตาราง (html2canvas)
 async function captureTimetable() {
   const printableArea = $('printableArea');
+  const scrollWrapper = document.querySelector('.timetable-scroll-wrapper');
+  const origScrollLeft = scrollWrapper ? scrollWrapper.scrollLeft : 0;
+  if (scrollWrapper) scrollWrapper.scrollLeft = 0;
+
   document.body.classList.add('exporting');
   const origStartHour = state.startHour;
   const origEndHour = state.endHour;
@@ -51,14 +55,86 @@ async function captureTimetable() {
       await document.fonts.ready;
     }
     await new Promise((r) => setTimeout(r, 250));
+
     return await html2canvas(printableArea, {
       scale: 2,
       useCORS: true,
       backgroundColor: '#ffffff',
       logging: false,
-      windowWidth: 1500
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: 1500,
+      onclone: (clonedDoc) => {
+        // 1. ลบวันที่ออกให้หมดเกลี้ยง (ตามคำขอของผู้ใช้: ลบวันที่ตรงที่แคปออกเวลาปริ้นเป็นรูปหรือ pdf)
+        clonedDoc.querySelectorAll('.day-date-badge, .week-title-date').forEach((el) => el.remove());
+
+        // เคลียร์วันที่ในหัวตารางให้เหลือเฉพาะ จันทร์ – อาทิตย์
+        const clonedRange = clonedDoc.getElementById('timetableWeekRange');
+        if (clonedRange) {
+          clonedRange.innerHTML = '<span class="week-title-base">จันทร์ – อาทิตย์</span>';
+        }
+
+        // 2. ซ่อน/ลบ element ที่ไม่ควรติดไปในภาพหรือ PDF
+        clonedDoc.querySelectorAll('.no-export, .now-line, .today-flag, .vdays-slot-clickable, .week-nav').forEach((el) => el.remove());
+
+        // 3. แก้เรื่องตัวหนังสือขาดอย่างเด็ดขาด (Thai diacritics & tone marks clipping fix)
+        clonedDoc.querySelectorAll('.block-subject-name').forEach((el) => {
+          el.style.overflow = 'visible';
+          el.style.textOverflow = 'clip';
+          el.style.whiteSpace = 'nowrap';
+          el.style.lineHeight = '1.55';
+          el.style.paddingTop = '2px';
+          el.style.display = 'inline-block';
+          el.style.maxHeight = 'none';
+          el.style.height = 'auto';
+        });
+        clonedDoc.querySelectorAll('.block-row').forEach((el) => {
+          el.style.overflow = 'visible';
+          el.style.alignItems = 'flex-start';
+        });
+        clonedDoc.querySelectorAll('.block-time').forEach((el) => {
+          el.style.lineHeight = '1.4';
+          el.style.marginTop = '2px';
+        });
+        clonedDoc.querySelectorAll('.block-topic').forEach((el) => {
+          el.style.overflow = 'visible';
+          el.style.lineHeight = '1.45';
+          el.style.paddingTop = '1px';
+          el.style.whiteSpace = 'nowrap';
+          el.style.textOverflow = 'clip';
+        });
+        clonedDoc.querySelectorAll('.vdays-session-block').forEach((el) => {
+          el.style.overflow = 'visible';
+          el.style.paddingTop = '6px';
+          el.style.paddingBottom = '5px';
+        });
+
+        // 4. จัด Layout ตารางให้แสดงคอลัมน์วันซ้ายสุดชัดเจน ไม่โดนเลื่อนตกขอบ
+        const clonedWrapper = clonedDoc.querySelector('.timetable-scroll-wrapper');
+        if (clonedWrapper) {
+          clonedWrapper.scrollLeft = 0;
+          clonedWrapper.style.overflow = 'visible';
+        }
+        clonedDoc.querySelectorAll('.vdays-day-cell, .vdays-corner-cell').forEach((el) => {
+          el.style.position = 'static';
+          el.style.width = '140px';
+          el.style.minWidth = '140px';
+          el.style.maxWidth = '140px';
+          el.style.boxSizing = 'border-box';
+          el.style.background = '#ffffff';
+        });
+        clonedDoc.querySelectorAll('.day-badge').forEach((el) => {
+          el.style.display = 'inline-flex';
+          el.style.fontSize = '12.5px';
+          el.style.padding = '4px 10px';
+          el.style.fontWeight = '700';
+        });
+      }
     });
   } finally {
+    if (scrollWrapper) {
+      scrollWrapper.scrollLeft = origScrollLeft;
+    }
     if (needExpand) {
       state.startHour = origStartHour;
       state.endHour = origEndHour;
@@ -162,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderW = renderH * ratio;
       }
 
-      pdf.addImage(imgData, 'PNG', (pdfW - renderW) / 2, (pdfH - renderH) / 2, renderW, renderH, undefined, 'FAST');
+      pdf.addImage(imgData, 'PNG', (pdfW - renderW) / 2, (pdfH - renderH) / 2, renderW, renderH, undefined, 'MEDIUM');
       pdf.save(`ตารางอ่านหนังสือ_${new Date().toISOString().slice(0, 10)}.pdf`);
       hideLoading();
       showToast('ส่งออก PDF แล้ว');
@@ -214,7 +290,11 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
         }
         if (confirm('ยืนยันการนำเข้าข้อมูลใช่หรือไม่?\n\nข้อมูลเดิมบนเครื่องนี้จะถูกแทนที่ด้วยข้อมูลจากไฟล์สำรอง')) {
-          state = data.state;
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...data.state };
+          if (!state.homework) state.homework = [];
+          if (!state.exams) state.exams = [];
+          if (!state.subjects) state.subjects = [];
+          if (!state.sessions) state.sessions = [];
           if (data.appSettings) appSettings = { ...DEFAULT_SETTINGS, ...data.appSettings };
           saveData();
           saveSettings();
@@ -254,6 +334,17 @@ document.addEventListener('DOMContentLoaded', () => {
       renderSummary();
       renderVerticalTimetable();
       showToast('ล้างวิชาเรียนทั้งหมดเรียบร้อยแล้ว 📚');
+    }
+  });
+
+  // ล้างรายการการบ้านทั้งหมด
+  $('btnClearHomework')?.addEventListener('click', () => {
+    closeResetMenu();
+    if (confirm('⚠️ ล้างรายการการบ้านทั้งหมดใช่หรือไม่?\n\nรายการการบ้านและงานที่บันทึกไว้ทั้งหมดจะถูกลบ\nกด OK เพื่อยืนยัน')) {
+      state.homework = [];
+      saveData();
+      if (typeof renderHomework === 'function') renderHomework();
+      showToast('ล้างรายการการบ้านทั้งหมดเรียบร้อยแล้ว 📝');
     }
   });
 

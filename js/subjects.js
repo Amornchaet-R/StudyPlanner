@@ -322,6 +322,14 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           if (oldName !== name) {
             state.sessions.forEach((s) => { if (s.subject === oldName) s.subject = name; });
+            if (state.homework) {
+              state.homework.forEach((h) => { if (h.subject === oldName) { h.subject = name; h.color = color; } });
+            }
+          } else {
+            state.sessions.forEach((s) => { if (s.subject === name) s.color = color; });
+            if (state.homework) {
+              state.homework.forEach((h) => { if (h.subject === name) h.color = color; });
+            }
           }
         }
       } else {

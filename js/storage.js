@@ -35,6 +35,10 @@ function applySettings() {
   const countdownEl = document.getElementById('sec-countdown');
   if (countdownEl) countdownEl.style.display = appSettings.showCountdown !== false ? '' : 'none';
 
+  // Homework & tasks section
+  const homeworkEl = document.getElementById('sec-homework');
+  if (homeworkEl) homeworkEl.style.display = appSettings.showHomework !== false ? '' : 'none';
+
   // Overview panel (stat cards)
   const overviewEl = document.getElementById('sec-overview');
   if (overviewEl) overviewEl.style.display = appSettings.showOverviewPanel ? '' : 'none';
@@ -61,6 +65,7 @@ function syncSettingsUI() {
     'tog-dark': 'darkMode',
     'tog-today': 'showTodayPanel',
     'tog-countdown': 'showCountdown',
+    'tog-homework': 'showHomework',
     'tog-overview': 'showOverviewPanel',
     'tog-nowline': 'showNowLine',
     'tog-pomodoro': 'pomodoroEnabled',
@@ -101,6 +106,7 @@ function loadData() {
     console.warn('LocalStorage load error, using default', e);
   }
   if (!state.exams) state.exams = JSON.parse(JSON.stringify(DEFAULT_DATA.exams || []));
+  if (!state.homework) state.homework = JSON.parse(JSON.stringify(DEFAULT_DATA.homework || []));
   if (!state.subjects) state.subjects = [];
 
   // ตรวจสอบและขยายช่วงเวลาตารางอัตโนมัติหากมี session อยู่นอกช่วงเวลา
@@ -130,6 +136,7 @@ function saveData() {
 // เรนเดอร์ส่วนประกอบทั้งหมดใหม่
 function renderAll() {
   renderExamCountdown();
+  if (typeof renderHomework === 'function') renderHomework();
   renderSubjectDashboard();
   renderSummary();
   renderToday();
